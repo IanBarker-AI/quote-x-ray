@@ -121,3 +121,23 @@ def test_pdf_lines_become_sentences_and_paragraphs():
     assert page_function(f"E.unwrap({given})") == (
         "TERMS\nThis runs to the edge of the page.\nA full line that ends a paragraph.\n\nNEXT\nShort"
     )
+
+
+def test_the_laid_out_quote_leaves_nothing_out():
+    code = """
+      const layout = require('./web/document.js');
+      const texts = JSON.parse(require('fs').readFileSync(0, 'utf8'));
+      console.log(JSON.stringify(texts.map((t) => layout(t).flatMap((b) => b.parts))));
+    """
+    texts = [p.read_text() for p in sorted(QUOTES.glob("*.txt"))]
+    texts += ["", "One line", "A pasted paragraph with no structure.\r\n\r\n  - and: a list\n\n\n"]
+    run = ["node", "-e", code]
+    data = json.dumps(texts)
+    out = subprocess.run(run, input=data, capture_output=True, text=True, check=True, cwd=ROOT)
+    for text, parts in zip(texts, json.loads(out.stdout), strict=True):
+        assert parts == sorted(parts)
+        left = list(text)
+        for start, end in parts:
+            left[start:end] = [" "] * (end - start)
+        # Only the colon between a label and its value is replaced by the layout
+        assert "".join(left).replace(":", "").strip() == ""

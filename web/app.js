@@ -5,19 +5,23 @@ const html = htm.bind(React.createElement);
 const LEVELS = { high: "High", medium: "Medium", low: "Low" };
 const dollars = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-// Cut the quote into plain and highlighted pieces. Two findings can share the same line.
-function pieces(text, all) {
-  const findings = all.map((f) => {
-    const [start, end] = Engine.locate(text, f.evidence);
-    return { start, end };
-  });
-  const edges = new Set([0, text.length]);
-  findings.forEach((f) => edges.add(f.start).add(f.end));
+// Cut part of the quote into pieces wherever a highlight or a price starts or ends.
+// Two findings can share the same words.
+function pieces(text, [from, to], spots) {
+  const inside = text.slice(from, to);
+  const prices = [...inside.matchAll(/\$\d[\d,]*(?:\.\d+)?|\d+(?:\.\d+)?%/g)].map((m) => [from + m.index, from + m.index + m[0].length]);
+  const edges = new Set([from, to]);
+  [...spots, ...prices].forEach((spot) => spot.forEach((at) => at > from && at < to && edges.add(at)));
   const cuts = [...edges].sort((a, b) => a - b);
+  const covers = ([a, b], start, end) => a <= start && b >= end;
   return cuts.slice(0, -1).map((start, i) => {
     const end = cuts[i + 1];
-    const hits = findings.map((f, n) => (f.start <= start && f.end >= end ? n : -1)).filter((n) => n >= 0);
-    return { start, words: text.slice(start, end), hits };
+    return {
+      start,
+      words: text.slice(start, end),
+      price: prices.some((p) => covers(p, start, end)),
+      hits: spots.map((s, n) => (covers(s, start, end) ? n : -1)).filter((n) => n >= 0),
+    };
   });
 }
 
@@ -29,14 +33,37 @@ function Paper({ report, chosen, choose }) {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     lit.current?.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
   }, [chosen]);
+
+  const { text } = report;
+  const spots = report.findings.map((f) => Engine.locate(text, f.evidence));
   let placed = false;
+  const show = (part) => pieces(text, part, spots).map((p) => {
+    const words = p.price ? html`<b key=${p.start}>${p.words}</b>` : p.words;
+    if (!p.hits.length) return html`<span key=${p.start}>${words}</span>`;
+    const on = p.hits.includes(chosen);
+    const ref = on && !placed ? lit : null;
+    if (on) placed = true;
+    return html`<mark key=${p.start} ref=${ref} className=${on ? "on" : ""} onClick=${() => choose(p.hits[0])}>${words}</mark>`;
+  });
+
+  // Rows of a table sit together in one <table>; everything else stands alone.
+  const blocks = [];
+  for (const block of layoutQuote(text)) {
+    const last = blocks[blocks.length - 1];
+    if (block.type === "table" && last?.type === "table" && !block.gap) last.rows.push(block.parts);
+    else blocks.push(block.type === "table" ? { ...block, rows: [block.parts] } : block);
+  }
   return html`<section className="card paper" aria-label="The quote">
-    ${pieces(report.text, report.findings).map((p) => {
-      if (!p.hits.length) return html`<span key=${p.start}>${p.words}</span>`;
-      const on = p.hits.includes(chosen);
-      const ref = on && !placed ? lit : null;
-      if (on) placed = true;
-      return html`<mark key=${p.start} ref=${ref} className=${on ? "on" : ""} onClick=${() => choose(p.hits[0])}>${p.words}</mark>`;
+    ${blocks.map((block, i) => {
+      const { type, parts, gap } = block;
+      const name = `${type}${gap ? " gap" : ""}`;
+      if (type === "table") {
+        return html`<div key=${i} className="table"><table><tbody>${block.rows.map((cells, r) => html`<tr key=${r}>${cells.map((c) =>
+          r ? html`<td key=${c[0]}>${show(c)}</td>` : html`<th key=${c[0]}>${show(c)}</th>`)}</tr>`)}</tbody></table></div>`;
+      }
+      if (type === "title" || type === "heading") return html`<h3 key=${i} className=${name}>${show(parts[0])}</h3>`;
+      if (parts.length === 2) return html`<div key=${i} className=${name}><span>${show(parts[0])}</span><span>${show(parts[1])}</span></div>`;
+      return html`<p key=${i} className=${name}>${show(parts[0])}</p>`;
     })}
   </section>`;
 }
@@ -49,15 +76,23 @@ function Cost({ costs, cancelBy }) {
   const page = costs.price_on_page;
   const rows = costs.years.map((y, i) => [`Year ${i + 1}`, y, ""]);
   if (page) rows.unshift(["Quoted", page, "page"]);
-  const most = Math.max(...rows.map((r) => r[1]));
+  const most = Math.max(...rows.map((r) => r[1])) || 1;
+  const extra = costs.above_page > 0;
   const day = cancelBy && new Date(`${cancelBy}T12:00:00`).toLocaleDateString("en-US", { dateStyle: "long" });
   return html`<section className="card cost">
-    <p className="soft">Real three-year cost</p>
-    <p className="big">${dollars(costs.three_year)}</p>
-    ${costs.above_page > 0 && html`<p className="above">${dollars(costs.above_page)} more than the quoted price suggests</p>`}
-    ${costs.above_page === 0 && html`<p className="above">Exactly what the quoted price suggests</p>`}
-    <div className="years">${rows.map(([name, amount, kind]) => html`<div key=${name} className=${kind}>
-      <span>${name}</span><i style=${{ width: `${(amount / most) * 100}%` }}></i><b>${dollars(amount)}</b></div>`)}</div>
+    <div className="totals">
+      ${page && html`<div><p>Quoted for three years</p><p className="quoted">${dollars(page * 3)}</p></div>`}
+      <div><p>Real three-year cost</p><p className="big">${dollars(costs.three_year)}</p></div>
+    </div>
+    ${extra && html`<p className="pill over">${dollars(costs.above_page)} more than quoted</p>`}
+    ${costs.above_page === 0 && html`<p className="pill even">Matches the quote</p>`}
+    <div className="years">${rows.map(([name, amount, kind]) => {
+      const within = page ? Math.min(amount, page) : amount;
+      return html`<div key=${name} className=${kind}><span>${name}</span>
+        <span className="bar"><i style=${{ width: `${(within / most) * 100}%` }}></i>${amount > within && html`<i className="over" style=${{ width: `${((amount - within) / most) * 100}%` }}></i>`}</span>
+        <b>${dollars(amount)}</b></div>`;
+    })}</div>
+    ${extra && html`<p className="key soft"><i></i>Above the quoted yearly price</p>`}
     <ul className="notes soft">
       ${day && html`<li key="day">Last safe day to cancel: ${day}.</li>`}
       ${costs.notes.map((n) => html`<li key=${n}>${n}</li>`)}
@@ -68,8 +103,9 @@ function Cost({ costs, cancelBy }) {
 function Findings({ findings, chosen, choose }) {
   const count = findings.length;
   return html`<section className="card finds">
-    <header><h2>${count ? `${count} ${count === 1 ? "thing" : "things"} to push back on` : "Nothing to push back on"}</h2>
-      <p className="soft">${count ? "Tap one to see the exact words in the quote." : "We looked for five kinds of costly terms and found none."}</p></header>
+    <header className=${count ? "" : "clear"}><span className="count">${count || "✓"}</span>
+      <div><h2>${count ? `${count === 1 ? "Thing" : "Things"} to push back on` : "Nothing to push back on"}</h2>
+      <p>${count ? "Tap one to see the exact words in the quote." : "We looked for five kinds of costly terms and found none."}</p></div></header>
     ${findings.map((f, i) => html`<button key=${i} aria-pressed=${i === chosen} onClick=${() => choose(i)}>
       <span><strong>${f.title}</strong><span className=${`level ${f.level}`}>${LEVELS[f.level]}</span></span>
       <span className="amount">${f.impact ? dollars(f.impact) : ""}</span>
@@ -239,7 +275,7 @@ function App({ saved }) {
 
   const sample = data?.samples.find((s) => s.id === view);
   return html`<main>
-    <h1>Quote X-Ray</h1>
+    <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 11h14M9 16h14M9 21h8"/></svg>Quote X-Ray</h1>
     <p className="lead">See what a software quote really costs, and what to push back on.</p>
     <nav className="pick" aria-label="Choose a quote">
       ${data && html`<span className="soft">Example quotes</span>`}
