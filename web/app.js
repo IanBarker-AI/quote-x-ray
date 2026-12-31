@@ -242,6 +242,7 @@ function App({ saved }) {
     <h1>Quote X-Ray</h1>
     <p className="lead">See what a software quote really costs, and what to push back on.</p>
     <nav className="pick" aria-label="Choose a quote">
+      ${data && html`<span className="soft">Example quotes</span>`}
       ${data?.samples.map((s) => html`<button key=${s.id} aria-pressed=${view === s.id} onClick=${() => setView(s.id)}>${s.name}</button>`)}
       ${data && html`<button className="own" aria-pressed=${view === "own"} onClick=${() => { setView("own"); setOwn(null); }}>Check your own quote</button>`}
     </nav>

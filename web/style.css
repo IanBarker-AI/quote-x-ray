@@ -20,13 +20,14 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid rgba(0, 113, 227, 0.45); outline-offset: 2px; }
 
-.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 16px; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 28px 0 16px; }
 .pick button {
   min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px;
   background: #fff;
 }
 .pick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.pick .own { color: var(--blue); }
+.pick span { margin-right: 4px; }
+.pick .own { background: var(--blue); border-color: var(--blue); color: #fff; margin-left: auto; }
 
 .card {
   background: #fff; border: 1px solid var(--line); border-radius: 16px;
@@ -90,6 +91,8 @@ footer { margin-top: 32px; max-width: 68ch; }
   main { padding-top: 28px; }
   .split, .email { grid-template-columns: minmax(0, 1fr); }
   .results { order: -1; }
+  .pick span { width: 100%; }
+  .pick .own { margin-left: 0; }
   .paper, .cost { padding: 22px; }
   .finds header, .finds button { padding-left: 22px; padding-right: 22px; }
 }
