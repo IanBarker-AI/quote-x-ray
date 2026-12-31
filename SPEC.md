@@ -16,7 +16,7 @@ the exact line lights up in the document.
 - [x] Work out one-year and three-year cost in plain code, never by the AI
 - [x] Flag auto-renewal, price increases, notice windows, minimums and add-on fees
 - [x] Tie every finding to the exact line it came from, or do not show it
-- [ ] Draft a short, polite email asking for better terms
+- [x] Draft a short, polite email asking for better terms
 - [ ] Public scorecard: planted issues caught, missed and wrong on 20 test quotes (7 written so far)
 
 ## Not in version 1

@@ -2,8 +2,11 @@
 
 Drop in a software quote. See what it really costs, and what to push back on.
 
-**Status:** in progress. The cost math, the rules and the page work on seven made-up quotes.
-The AI reader is written but has not been scored yet, so there are no accuracy numbers to share.
+![A quote on the left, its real three-year cost and four things to push back on at the right](docs/screenshot.png)
+
+**Status:** working, and still being tested. The math and rules pass every test on seven made-up
+quotes. The AI reader has matched the answer key on the one quote tried so far. A full scorecard,
+including its mistakes, comes next.
 
 ## How it works
 
@@ -12,6 +15,7 @@ The AI reader is written but has not been scored yet, so there are no accuracy n
 3. **Add up.** Plain Python works out each year's cost. The AI never does math.
 4. **Flag.** Five written rules look for automatic renewals, price increases, long notice windows,
    minimums, and fees outside the headline price.
+5. **Ask.** Pick the points you care about and copy a short, polite email to the vendor.
 
 ## What is where
 

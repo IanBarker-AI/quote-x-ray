@@ -79,15 +79,34 @@ function Findings({ findings, chosen, choose }) {
   </section>`;
 }
 
+function Email({ report }) {
+  const [picked, setPicked] = useState(() => report.findings.map((f) => f.level === "high"));
+  const [edited, setEdited] = useState(null);
+  const [copied, setCopied] = useState("");
+  if (!report.findings.length) return null;
+  const text = edited ?? Engine.email(report.product, report.findings.filter((f, i) => picked[i]));
+  const flip = (n) => { setPicked(picked.map((p, i) => (i === n ? !p : p))); setEdited(null); setCopied(""); };
+  const copy = () => navigator.clipboard.writeText(text)
+    .then(() => setCopied("Copied")).catch(() => setCopied("Select the text and copy it"));
+  return html`<section className="card email">
+    <div><h2>Ask for better terms</h2>
+      <p className="soft">Choose what to ask for. You can edit the email before you copy it.</p>
+      ${report.findings.map((f, i) => html`<label key=${i} className="tick"><input id=${`ask-${i}`} type="checkbox" checked=${picked[i]} onChange=${() => flip(i)}/>
+        <span>${f.type === "extra_fee" ? f.meaning.split(":")[0] : f.title}</span></label>`)}</div>
+    <div><textarea id="email" aria-label="Email" placeholder="Choose at least one thing to ask for" value=${text} onChange=${(e) => { setEdited(e.target.value); setCopied(""); }}></textarea>
+      <button className="go" disabled=${!text.trim()} onClick=${copy}>${copied || "Copy email"}</button></div>
+  </section>`;
+}
+
 function Report({ report }) {
   const [chosen, choose] = useState(0);
-  return html`<div className="split">
+  return html`<div><div className="split">
     <${Paper} report=${report} chosen=${chosen} choose=${choose}/>
     <div className="results">
       <${Cost} costs=${report.costs} cancelBy=${report.cancel_by}/>
       <${Findings} findings=${report.findings} chosen=${chosen} choose=${choose}/>
     </div>
-  </div>`;
+  </div><${Email} report=${report}/></div>`;
 }
 
 // Reading a quote. There are two ways: ask Claude on the visitor's own plan (when the page is open
@@ -138,7 +157,15 @@ async function pdfText(file) {
   const pages = [];
   for (let n = 1; n <= doc.numPages; n++) {
     const { items } = await (await doc.getPage(n)).getTextContent();
-    pages.push(items.map((i) => i.str + (i.hasEOL ? "\n" : "")).join(""));
+    const lines = [{ text: "", width: 0, y: 0 }];
+    for (const item of items) {
+      const line = lines[lines.length - 1];
+      line.text += item.str;
+      if (item.str.trim()) line.y = item.transform[5];
+      line.width += item.width || 0;
+      if (item.hasEOL) lines.push({ text: "", width: 0, y: 0 });
+    }
+    pages.push(Engine.unwrap(lines));
   }
   const text = pages.join("\n").trim();
   if (text.length < 40) throw { say: "That PDF looks like a scan. Only PDFs with real text work." };

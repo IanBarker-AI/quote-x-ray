@@ -31,12 +31,13 @@ def cancel_by(q: Quote) -> date | None:
 def find(q: Quote) -> list[dict]:
     found = []
 
-    def add(kind, title, meaning, level, evidence, impact=None, impact_label=None):
+    def add(kind, title, meaning, ask, level, evidence, impact=None, impact_label=None):
         found.append(
             {
                 "type": kind,
                 "title": title,
                 "meaning": meaning,
+                "ask": ask,
                 "level": level,
                 "impact": round(impact, 2) if impact else None,
                 "impact_label": impact_label if impact else None,
@@ -50,6 +51,7 @@ def find(q: Quote) -> list[dict]:
             "auto_renewal",
             "Renews by itself",
             f"If you forget to cancel, you are signed up for another {months} months.",
+            "Can we make renewal opt-in, so it only continues if we both sign again?",
             rules.level(months, rules.AUTO_RENEWAL),
             q.auto_renews.evidence,
             costs.renewal_commitment(q),
@@ -65,6 +67,8 @@ def find(q: Quote) -> list[dict]:
             f"Your price can rise {up_to}{q.increase.percent:g}% {when}."
             if up_to
             else f"Your price rises {q.increase.percent:g}% {when}.",
+            f"The quote allows a price increase of {up_to}{q.increase.percent:g}% {when}. "
+            "Can we lock today's price for three years?",
             rules.level(q.increase.percent, rules.PRICE_INCREASE),
             q.increase.evidence,
             costs.increase_impact(q),
@@ -80,6 +84,7 @@ def find(q: Quote) -> list[dict]:
             "notice_window",
             "Early cancellation deadline",
             f"You must cancel {days} days before the term ends.{by}",
+            f"Can we shorten the {days}-day cancellation notice to 30 days?",
             rules.level(days, rules.NOTICE_DAYS),
             q.notice_days.evidence,
         )
@@ -93,9 +98,12 @@ def find(q: Quote) -> list[dict]:
         if floor <= seats
         else f"You need {seats} seats but pay for at least {floor}."
     )
-    for amount, now, name, text in (
-        (floor, seats, "minimum_seats", seat_text),
-        (spend, asked_for, "minimum_annual_spend", f"You owe at least {_money(spend)} a year."),
+    seat_ask = f"Can we remove the {floor}-seat minimum and pay for the seats we use?"
+    spend_text = f"You owe at least {_money(spend)} a year."
+    spend_ask = f"Can we remove the {_money(spend)} yearly minimum and pay for what we use?"
+    for amount, now, name, text, ask in (
+        (floor, seats, "minimum_seats", seat_text, seat_ask),
+        (spend, asked_for, "minimum_annual_spend", spend_text, spend_ask),
     ):
         if not amount:
             continue
@@ -105,6 +113,7 @@ def find(q: Quote) -> list[dict]:
             "minimum",
             "Minimum you must pay",
             text,
+            ask,
             "high" if extra else "medium" if near else "low",
             getattr(q, name).evidence,
             extra,
@@ -120,8 +129,11 @@ def find(q: Quote) -> list[dict]:
         add(
             "extra_fee",
             "Fee outside the price",
-            f"{fee.name} costs {_money(amount)}{' a year' if yearly else ' once'}, "
+            f"{fee.name}: {_money(amount)}{' a year' if yearly else ' once'}, "
             "on top of the yearly price.",
+            f"Can you include this in the price: {fee.name}, {_money(amount)} a year?"
+            if yearly
+            else f"Can you waive or reduce this one-time charge: {fee.name}, {_money(amount)}?",
             rules.level(amount / year * 100, rules.EXTRA_FEES),
             fee.evidence,
             amount * 3 if yearly else amount,

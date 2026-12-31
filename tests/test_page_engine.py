@@ -90,3 +90,34 @@ def test_page_survives_a_messy_ai_answer():
 
 def test_saved_page_data_is_up_to_date():
     assert json.loads((ROOT / "web" / "data.json").read_text()) == json.loads(json.dumps(page_data()))
+
+
+def page_function(call: str):
+    code = f"const E = require('./web/engine.js'); console.log(JSON.stringify({call}))"
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True, cwd=ROOT)
+    return json.loads(out.stdout)
+
+
+def test_email_is_short_and_only_uses_the_findings():
+    for sample in page_data()["samples"]:
+        found = sample["report"]["findings"]
+        for asks in (found, found[:1]):
+            text = page_function(f"E.email('Test App', {json.dumps(asks)})")
+            assert len(text.split()) < 150
+            assert all(f["ask"] in text for f in asks)
+            assert bool(text) == bool(asks)
+
+
+def test_pdf_lines_become_sentences_and_paragraphs():
+    lines = [
+        ("TERMS", 40, 700),
+        ("This runs to the edge of", 100, 688),
+        ("the page.", 30, 676),
+        ("A full line that ends a paragraph.", 100, 664),
+        ("NEXT", 20, 640),
+        ("Short", 20, 628),
+    ]
+    given = json.dumps([{"text": t, "width": w, "y": y} for t, w, y in lines])
+    assert page_function(f"E.unwrap({given})") == (
+        "TERMS\nThis runs to the edge of the page.\nA full line that ends a paragraph.\n\nNEXT\nShort"
+    )

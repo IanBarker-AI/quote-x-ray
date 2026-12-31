@@ -171,8 +171,8 @@ const Engine = (() => {
   function find(q, rules) {
     const found = [];
     const level = (n, bar) => bar.find(([atLeast]) => n >= atLeast)[1];
-    const add = (type, title, meaning, lvl, evidence, impact, label) =>
-      found.push({ type, title, meaning, level: lvl, impact: impact ? cents(impact) : null, impact_label: impact ? label : null, evidence });
+    const add = (type, title, meaning, ask, lvl, evidence, impact, label) =>
+      found.push({ type, title, meaning, ask, level: lvl, impact: impact ? cents(impact) : null, impact_label: impact ? label : null, evidence });
     const base = yearlyBase(q);
     const priced = base !== null;
 
@@ -180,13 +180,16 @@ const Engine = (() => {
       const months = q.renewal_term_months.value || q.term_months.value || 12;
       const term = q.term_months.value, more = q.renewal_term_months.value;
       add("auto_renewal", "Renews by itself", `If you forget to cancel, you are signed up for another ${months} months.`,
+        "Can we make renewal opt-in, so it only continues if we both sign again?",
         level(months, rules.AUTO_RENEWAL), q.auto_renews.evidence,
         priced && term && more ? cents(span(q, term, term + more)) : null, "locked in if you miss the date");
     }
     if (q.increase.percent) {
       const when = q.increase.timing === "at_renewal" ? "at each renewal" : "every year";
+      const upTo = q.increase.is_maximum ? "up to " : "";
       add("price_increase", "Price goes up",
-        q.increase.is_maximum ? `Your price can rise up to ${q.increase.percent}% ${when}.` : `Your price rises ${q.increase.percent}% ${when}.`,
+        `Your price ${upTo ? "can rise up to" : "rises"} ${q.increase.percent}% ${when}.`,
+        `The quote allows a price increase of ${upTo}${q.increase.percent}% ${when}. Can we lock today's price for three years?`,
         level(q.increase.percent, rules.PRICE_INCREASE), q.increase.evidence,
         priced ? cents(span(q, 0, 36) - span(q, 0, 36, { rising: false })) : 0, "added over three years");
     }
@@ -195,25 +198,28 @@ const Engine = (() => {
       const last = cancelBy(q);
       const by = last ? ` Say no by ${new Date(last).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}.` : "";
       add("notice_window", "Early cancellation deadline", `You must cancel ${days} days before the term ends.${by}`,
+        `Can we shorten the ${days}-day cancellation notice to 30 days?`,
         level(days, rules.NOTICE_DAYS), q.notice_days.evidence);
     }
     const seats = q.seats.value || 0, floor = q.minimum_seats.value || 0, spend = q.minimum_annual_spend.value || 0;
     const seatText = floor <= seats ? `You cannot drop below ${floor} seats.` : `You need ${seats} seats but pay for at least ${floor}.`;
-    for (const [amount, now, name, text] of [
-      [floor, seats, "minimum_seats", seatText],
-      [spend, yearlyBase(q, []) || 0, "minimum_annual_spend", `You owe at least ${money(spend)} a year.`],
+    for (const [amount, now, name, text, ask] of [
+      [floor, seats, "minimum_seats", seatText, `Can we remove the ${floor}-seat minimum and pay for the seats we use?`],
+      [spend, yearlyBase(q, []) || 0, "minimum_annual_spend", `You owe at least ${money(spend)} a year.`,
+        `Can we remove the ${money(spend)} yearly minimum and pay for what we use?`],
     ]) {
       if (!amount) continue;
       const extra = priced ? cents(span(q, 0, 36, { minimums: [name] }) - span(q, 0, 36, { minimums: [] })) : 0;
       const near = now && (amount / now) * 100 >= rules.MINIMUM_CLOSE;
-      add("minimum", "Minimum you must pay", text, extra ? "high" : near ? "medium" : "low", q[name].evidence, extra, "extra over three years");
+      add("minimum", "Minimum you must pay", text, ask, extra ? "high" : near ? "medium" : "low", q[name].evidence, extra, "extra over three years");
     }
     const year = q.stated_annual_total.value || base || 1;
     for (const fee of [...q.one_time_fees, ...q.recurring_fees.filter((f) => !f.in_stated_total)]) {
       const yearly = "period" in fee;
       const amount = yearly ? perYear(fee) : fee.amount;
       if (!amount) continue;
-      add("extra_fee", "Fee outside the price", `${fee.name} costs ${money(amount)}${yearly ? " a year" : " once"}, on top of the yearly price.`,
+      add("extra_fee", "Fee outside the price", `${fee.name}: ${money(amount)}${yearly ? " a year" : " once"}, on top of the yearly price.`,
+        yearly ? `Can you include this in the price: ${fee.name}, ${money(amount)} a year?` : `Can you waive or reduce this one-time charge: ${fee.name}, ${money(amount)}?`,
         level((amount / year) * 100, rules.EXTRA_FEES), fee.evidence, yearly ? amount * 3 : amount, yearly ? "over three years" : "in year one");
     }
     return found.sort((a, b) => ORDER[a.level] - ORDER[b.level] || (b.impact || 0) - (a.impact || 0));
@@ -228,6 +234,36 @@ const Engine = (() => {
     };
   }
 
-  return { build, locate };
+  // The pushback email. Built from the findings, so it can only say what the quote says.
+  function email(product, asks) {
+    if (!asks.length) return "";
+    const list = asks.map((f) => `- ${f.ask}`).join("\n");
+    return `Hi,
+
+Thank you for the quote${product ? ` for ${product}` : ""}. We are interested, and I would like to settle ${asks.length === 1 ? "one point" : "a few points"} before we sign:
+
+${list}
+
+If you can agree to ${asks.length === 1 ? "this" : "these"}, please send an updated quote and I will review it right away.
+
+Thank you`;
+  }
+
+  // PDFs break lines wherever the page ends. Join a line to the next one when it ran the full width,
+  // and start a new paragraph when the space below it is bigger than usual. `y` counts up the page.
+  function unwrap(all) {
+    const lines = all.filter((l) => l.text.trim());
+    const below = lines.map((l, i) => (i < lines.length - 1 ? l.y - lines[i + 1].y : 0));
+    const sizes = below.filter((g) => g > 0).sort((a, b) => a - b);
+    const usual = sizes[Math.floor(sizes.length / 4)] || 0;
+    const full = Math.max(0, ...lines.map((l) => l.width)) * 0.8;
+    return lines.map((line, i) => {
+      if (i === lines.length - 1) return line.text.trim();
+      const gap = below[i] > usual * 1.3 ? "\n\n" : line.width >= full ? " " : "\n";
+      return line.text.trim() + gap;
+    }).join("");
+  }
+
+  return { build, locate, email, unwrap };
 })();
 if (typeof module !== "undefined") module.exports = Engine;
