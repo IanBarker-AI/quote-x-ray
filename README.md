@@ -1,0 +1,46 @@
+# Quote X-Ray
+
+Drop in a software quote. See what it really costs, and what to push back on.
+
+**Status:** in progress. The cost math, the rules and the page work on five made-up sample quotes.
+The AI reader is written but has not been scored yet, so there are no accuracy numbers to share.
+
+## How it works
+
+1. **Read.** Claude copies the facts out of the quote, with the exact words for each one.
+2. **Prove.** Code checks that those words are really in the quote. No proof, no finding.
+3. **Add up.** Plain Python works out each year's cost. The AI never does math.
+4. **Flag.** Five written rules look for automatic renewals, price increases, long notice windows,
+   minimums, and fees outside the headline price.
+
+## What is where
+
+| File | What it does |
+|---|---|
+| `engine/reader.py` | The only code that calls the Claude API |
+| `engine/evidence.py` | The proof checks |
+| `engine/costs.py` | The math |
+| `engine/rules.py` | What counts as high, medium or low. Easy to edit. |
+| `engine/findings.py` | The five checks |
+| `server.py` | The web server |
+| `web/` | The page |
+| `tests/quotes/` | Sample quotes and their answer keys |
+
+## Run it
+
+```
+uv run pytest
+uv run uvicorn server:app --reload
+```
+
+The samples work without any setup. Reading your own quote needs two environment variables:
+`ANTHROPIC_API_KEY` and `ACCESS_CODE`.
+
+## Your quote
+
+This app does not save or log quotes. The text is sent to the Claude API to be read, and Anthropic
+may keep it for up to 30 days.
+
+## Limits
+
+It does not read scanned PDFs. It is not legal or financial advice.

@@ -1,0 +1,71 @@
+{
+  "reading": {
+    "vendor": {
+      "value": "Stonegate",
+      "evidence": "STONEGATE ENDPOINT"
+    },
+    "product": {
+      "value": "Stonegate Endpoint",
+      "evidence": "STONEGATE ENDPOINT"
+    },
+    "seats": {
+      "value": 120,
+      "evidence": "Coverage: 120 devices at $4.00 per device per month"
+    },
+    "stated_annual_total": {
+      "value": 5760,
+      "evidence": "Annual total: $5,760.00, billed once a year"
+    },
+    "start_date": {
+      "value": "2027-05-01",
+      "evidence": "Service starts May 1, 2027 for a term of 12 months."
+    },
+    "term_months": {
+      "value": 12,
+      "evidence": "Service starts May 1, 2027 for a term of 12 months."
+    },
+    "auto_renews": {
+      "value": false,
+      "evidence": "This quote does not renew on its own."
+    },
+    "renewal_term_months": {
+      "value": null,
+      "evidence": null
+    },
+    "notice_days": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_seats": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_annual_spend": {
+      "value": null,
+      "evidence": null
+    },
+    "price_per_seat": {
+      "value": 4,
+      "evidence": "Coverage: 120 devices at $4.00 per device per month",
+      "period": "month"
+    },
+    "increase": {
+      "percent": 0,
+      "timing": "at_renewal",
+      "is_maximum": false,
+      "evidence": "If you do renew, the price per device stays at $4.00 through April 30, 2030."
+    },
+    "one_time_fees": [],
+    "recurring_fees": []
+  },
+  "costs": {
+    "years": [
+      5760,
+      5760,
+      5760
+    ],
+    "three_year": 17280
+  },
+  "cancel_by": null,
+  "findings": []
+}

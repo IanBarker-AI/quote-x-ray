@@ -1,0 +1,101 @@
+{
+  "reading": {
+    "vendor": {
+      "value": "Paywell",
+      "evidence": "PAYWELL PAYROLL"
+    },
+    "product": {
+      "value": "Paywell Payroll",
+      "evidence": "PAYWELL PAYROLL"
+    },
+    "seats": {
+      "value": 62,
+      "evidence": "Service Proposal for Tamarack Builders, 62 employees"
+    },
+    "stated_annual_total": {
+      "value": 8136,
+      "evidence": "Estimated annual total for 62 employees: $8,136.00"
+    },
+    "start_date": {
+      "value": "2027-04-01",
+      "evidence": "Service begins April 1, 2027."
+    },
+    "term_months": {
+      "value": 12,
+      "evidence": "The first term is 12 months."
+    },
+    "auto_renews": {
+      "value": true,
+      "evidence": "This agreement continues for additional 12-month terms at the end of each term."
+    },
+    "renewal_term_months": {
+      "value": 12,
+      "evidence": "This agreement continues for additional 12-month terms at the end of each term."
+    },
+    "notice_days": {
+      "value": 30,
+      "evidence": "You may opt out by telling us in writing 30 days before a term ends."
+    },
+    "minimum_seats": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_annual_spend": {
+      "value": null,
+      "evidence": null
+    },
+    "price_per_seat": {
+      "value": 9,
+      "evidence": "Per employee: $9.00 per employee per month",
+      "period": "month"
+    },
+    "increase": {
+      "percent": 6,
+      "timing": "at_renewal",
+      "is_maximum": true,
+      "evidence": "At each renewal, Paywell may adjust all recurring fees by up to 6%."
+    },
+    "one_time_fees": [
+      {
+        "name": "Data migration",
+        "amount": 1250,
+        "evidence": "Historical data migration is a one-time charge of $1,250.00 and is not part of the annual total above."
+      }
+    ],
+    "recurring_fees": [
+      {
+        "name": "Base fee",
+        "amount": 120,
+        "period": "month",
+        "in_stated_total": true,
+        "evidence": "Base fee: $120.00 per month"
+      }
+    ]
+  },
+  "costs": {
+    "years": [
+      9386,
+      8624.16,
+      9141.61
+    ],
+    "three_year": 27151.77
+  },
+  "cancel_by": "2028-03-01",
+  "findings": [
+    {
+      "type": "auto_renewal",
+      "level": "high",
+      "evidence": "This agreement continues for additional 12-month terms at the end of each term."
+    },
+    {
+      "type": "price_increase",
+      "level": "medium",
+      "evidence": "At each renewal, Paywell may adjust all recurring fees by up to 6%."
+    },
+    {
+      "type": "extra_fee",
+      "level": "high",
+      "evidence": "Historical data migration is a one-time charge of $1,250.00 and is not part of the annual total above."
+    }
+  ]
+}

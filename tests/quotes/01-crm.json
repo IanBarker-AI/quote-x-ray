@@ -1,0 +1,98 @@
+{
+  "reading": {
+    "vendor": {
+      "value": "Northlane CRM",
+      "evidence": "NORTHLANE CRM"
+    },
+    "product": {
+      "value": "Northlane CRM Professional",
+      "evidence": "Northlane CRM Professional, 40 users at $50.00 per user per month"
+    },
+    "seats": {
+      "value": 40,
+      "evidence": "Northlane CRM Professional, 40 users at $50.00 per user per month"
+    },
+    "stated_annual_total": {
+      "value": 24000,
+      "evidence": "Annual subscription: $24,000.00, billed yearly in advance"
+    },
+    "start_date": {
+      "value": "2027-02-01",
+      "evidence": "The subscription starts on February 1, 2027 and runs for an initial term of twelve (12) months."
+    },
+    "term_months": {
+      "value": 12,
+      "evidence": "runs for an initial term of twelve (12) months"
+    },
+    "auto_renews": {
+      "value": true,
+      "evidence": "The subscription renews automatically for successive twelve (12) month terms unless either party gives written notice of non-renewal."
+    },
+    "renewal_term_months": {
+      "value": 12,
+      "evidence": "The subscription renews automatically for successive twelve (12) month terms unless either party gives written notice of non-renewal."
+    },
+    "notice_days": {
+      "value": 60,
+      "evidence": "Notice of non-renewal must be received at least sixty (60) days before the end of the current term."
+    },
+    "minimum_seats": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_annual_spend": {
+      "value": null,
+      "evidence": null
+    },
+    "price_per_seat": {
+      "value": 50,
+      "evidence": "Northlane CRM Professional, 40 users at $50.00 per user per month",
+      "period": "month"
+    },
+    "increase": {
+      "percent": 8,
+      "timing": "every_year",
+      "is_maximum": false,
+      "evidence": "Subscription fees increase by 8% on each anniversary of the start date."
+    },
+    "one_time_fees": [
+      {
+        "name": "Guided onboarding",
+        "amount": 3500,
+        "evidence": "Guided onboarding package: $3,500.00, due once with the first invoice"
+      }
+    ],
+    "recurring_fees": []
+  },
+  "costs": {
+    "years": [
+      27500,
+      25920,
+      27993.6
+    ],
+    "three_year": 81413.6
+  },
+  "cancel_by": "2027-12-02",
+  "findings": [
+    {
+      "type": "auto_renewal",
+      "level": "high",
+      "evidence": "The subscription renews automatically for successive twelve (12) month terms unless either party gives written notice of non-renewal."
+    },
+    {
+      "type": "price_increase",
+      "level": "high",
+      "evidence": "Subscription fees increase by 8% on each anniversary of the start date."
+    },
+    {
+      "type": "notice_window",
+      "level": "medium",
+      "evidence": "Notice of non-renewal must be received at least sixty (60) days before the end of the current term."
+    },
+    {
+      "type": "extra_fee",
+      "level": "medium",
+      "evidence": "Guided onboarding package: $3,500.00, due once with the first invoice"
+    }
+  ]
+}

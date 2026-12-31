@@ -1,0 +1,90 @@
+{
+  "reading": {
+    "vendor": {
+      "value": "Quilldesk",
+      "evidence": "QUILLDESK"
+    },
+    "product": {
+      "value": "Quilldesk Team",
+      "evidence": "Plan: Quilldesk Team"
+    },
+    "seats": {
+      "value": 18,
+      "evidence": "Agents: 18"
+    },
+    "stated_annual_total": {
+      "value": 14040,
+      "evidence": "Yearly total: $14,040"
+    },
+    "start_date": {
+      "value": "2027-03-01",
+      "evidence": "Start date: March 1, 2027"
+    },
+    "term_months": {
+      "value": 24,
+      "evidence": "Contract length: 24 months, invoiced yearly"
+    },
+    "auto_renews": {
+      "value": false,
+      "evidence": "At the end of the contract, service stops unless both sides sign a new order."
+    },
+    "renewal_term_months": {
+      "value": null,
+      "evidence": null
+    },
+    "notice_days": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_seats": {
+      "value": 25,
+      "evidence": "Invoices are based on active agents or 25 agents, whichever is greater."
+    },
+    "minimum_annual_spend": {
+      "value": null,
+      "evidence": null
+    },
+    "price_per_seat": {
+      "value": 65,
+      "evidence": "Rate: $65 per agent per month",
+      "period": "month"
+    },
+    "increase": {
+      "percent": 0,
+      "timing": "every_year",
+      "is_maximum": false,
+      "evidence": "Rates are fixed for 36 months from the start date."
+    },
+    "one_time_fees": [],
+    "recurring_fees": [
+      {
+        "name": "Priority Care",
+        "amount": 2400,
+        "period": "year",
+        "in_stated_total": false,
+        "evidence": "Phone and weekend response is provided under Priority Care at $2,400 per year, which is required for accounts with more than one location and is invoiced separately."
+      }
+    ]
+  },
+  "costs": {
+    "years": [
+      21900,
+      21900,
+      21900
+    ],
+    "three_year": 65700
+  },
+  "cancel_by": null,
+  "findings": [
+    {
+      "type": "minimum",
+      "level": "high",
+      "evidence": "Invoices are based on active agents or 25 agents, whichever is greater."
+    },
+    {
+      "type": "extra_fee",
+      "level": "high",
+      "evidence": "Phone and weekend response is provided under Priority Care at $2,400 per year, which is required for accounts with more than one location and is invoiced separately."
+    }
+  ]
+}

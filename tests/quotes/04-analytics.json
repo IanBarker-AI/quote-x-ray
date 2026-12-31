@@ -1,0 +1,92 @@
+{
+  "reading": {
+    "vendor": {
+      "value": "Beamline Analytics, Inc.",
+      "evidence": "BEAMLINE ANALYTICS, INC."
+    },
+    "product": {
+      "value": "Beamline Editor",
+      "evidence": "Beamline Editor seat          15    $1,200.00/year    $18,000.00"
+    },
+    "seats": {
+      "value": 15,
+      "evidence": "Beamline Editor seat          15    $1,200.00/year    $18,000.00"
+    },
+    "stated_annual_total": {
+      "value": 18000,
+      "evidence": "Annual total shown above: $18,000.00"
+    },
+    "start_date": {
+      "value": "2027-01-15",
+      "evidence": "Order start date: January 15, 2027"
+    },
+    "term_months": {
+      "value": 36,
+      "evidence": "Initial term: 36 months"
+    },
+    "auto_renews": {
+      "value": true,
+      "evidence": "Following the initial term this order extends for further periods of 24 months each, except where Customer has declined in writing no fewer than 90 days prior to expiration."
+    },
+    "renewal_term_months": {
+      "value": 24,
+      "evidence": "Following the initial term this order extends for further periods of 24 months each, except where Customer has declined in writing no fewer than 90 days prior to expiration."
+    },
+    "notice_days": {
+      "value": 90,
+      "evidence": "Following the initial term this order extends for further periods of 24 months each, except where Customer has declined in writing no fewer than 90 days prior to expiration."
+    },
+    "minimum_seats": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_annual_spend": {
+      "value": 24000,
+      "evidence": "Customer agrees to a minimum annual spend of $24,000.00, reconciled at the end of each contract year."
+    },
+    "price_per_seat": {
+      "value": 1200,
+      "evidence": "Beamline Editor seat          15    $1,200.00/year    $18,000.00",
+      "period": "year"
+    },
+    "increase": {
+      "percent": 5,
+      "timing": "every_year",
+      "is_maximum": false,
+      "evidence": "On each anniversary of the order start date, all fees and the minimum annual spend rise by 5%."
+    },
+    "one_time_fees": [],
+    "recurring_fees": []
+  },
+  "costs": {
+    "years": [
+      24000,
+      25200,
+      26460
+    ],
+    "three_year": 75660
+  },
+  "cancel_by": "2029-10-16",
+  "findings": [
+    {
+      "type": "auto_renewal",
+      "level": "high",
+      "evidence": "Following the initial term this order extends for further periods of 24 months each, except where Customer has declined in writing no fewer than 90 days prior to expiration."
+    },
+    {
+      "type": "price_increase",
+      "level": "medium",
+      "evidence": "On each anniversary of the order start date, all fees and the minimum annual spend rise by 5%."
+    },
+    {
+      "type": "notice_window",
+      "level": "high",
+      "evidence": "Following the initial term this order extends for further periods of 24 months each, except where Customer has declined in writing no fewer than 90 days prior to expiration."
+    },
+    {
+      "type": "minimum",
+      "level": "high",
+      "evidence": "Customer agrees to a minimum annual spend of $24,000.00, reconciled at the end of each contract year."
+    }
+  ]
+}

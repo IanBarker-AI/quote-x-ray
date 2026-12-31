@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+  --ink: #1d1d1f; --soft: #6e6e73; --line: rgba(0, 0, 0, 0.08);
+  --blue: #0071e3; --bg: #f5f5f7; --mark: #dcebfc;
+  --high: #b3261e; --medium: #8a5300; --low: #55555a;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1160px; margin: 0 auto; padding: 40px 20px 64px; }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.025em; margin: 0; }
+h2 { font-size: 21px; letter-spacing: -0.01em; margin: 0; }
+p { margin: 0; }
+.lead { font-size: 19px; color: var(--soft); margin-top: 10px; }
+.soft { color: var(--soft); font-size: 14px; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid rgba(0, 113, 227, 0.45); outline-offset: 2px; }
+
+.pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 16px; }
+.pick button {
+  min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 22px;
+  background: #fff;
+}
+.pick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.pick .own { color: var(--blue); }
+
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+}
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.paper { padding: 32px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; }
+.paper mark { background: none; color: inherit; border-radius: 4px; box-shadow: inset 0 -2px 0 #a9cdf5; cursor: pointer; }
+.paper mark.on { background: var(--mark); box-shadow: 0 0 0 3px var(--mark), inset 0 -2px 0 var(--blue); }
+
+.cost { padding: 28px; }
+.cost .big { font-size: clamp(42px, 6vw, 60px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.1; }
+.cost .above { font-weight: 600; margin-top: 4px; }
+.years { margin: 22px 0 0; display: grid; gap: 10px; }
+.years div { display: grid; grid-template-columns: 92px 1fr 88px; gap: 12px; align-items: center; font-size: 15px; }
+.years i { display: block; height: 10px; border-radius: 5px; background: var(--blue); }
+.years .page i { background: #c7c7cc; }
+.years b { text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.notes { margin: 18px 0 0; padding: 0; list-style: none; }
+
+.finds { margin-top: 20px; overflow: hidden; }
+.finds header { padding: 22px 28px 14px; }
+.finds button {
+  display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; width: 100%; text-align: left;
+  padding: 16px 28px; border: 0; border-top: 1px solid var(--line); background: #fff;
+}
+.finds button:hover { background: #fafafc; }
+.finds button[aria-pressed="true"] { background: #f0f6fe; }
+.finds strong { font-weight: 600; }
+.finds .amount { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.finds .why { font-size: 15px; color: #424245; }
+.finds .label { font-size: 13px; color: var(--soft); text-align: right; max-width: 130px; }
+.level { font-size: 13px; font-weight: 600; margin-left: 8px; }
+.level.high { color: var(--high); } .level.medium { color: var(--medium); } .level.low { color: var(--low); }
+
+.form { padding: 28px; display: grid; gap: 18px; max-width: 760px; }
+.form label { display: grid; gap: 6px; font-weight: 500; }
+.form textarea, .form input {
+  width: 100%; padding: 12px; border: 1px solid #c7c7cc; border-radius: 10px; background: #fff; font-weight: 400;
+}
+.form textarea { min-height: 220px; resize: vertical; }
+.go { min-height: 48px; border: 0; border-radius: 24px; background: var(--blue); color: #fff; padding: 0 26px; justify-self: start; }
+.go:disabled { background: #a1a1a6; cursor: default; }
+.error { color: var(--high); font-weight: 500; }
+footer { margin-top: 32px; max-width: 68ch; }
+
+@media (max-width: 800px) {
+  main { padding-top: 28px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .results { order: -1; }
+  .paper, .cost { padding: 22px; }
+  .finds header, .finds button { padding-left: 22px; padding-right: 22px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paper mark, .finds button, .years i { transition: background 0.2s, width 0.4s; }
+}

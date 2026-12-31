@@ -1,0 +1,23 @@
+[project]
+name = "quote-x-ray"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "anthropic>=2.25,<3",
+  "fastapi>=0.170",
+  "pypdf>=7.4",
+  "python-multipart>=0.0.37",
+]
+
+[dependency-groups]
+dev = ["pytest>=9", "httpx>=0.29", "ruff>=0.17", "uvicorn>=0.58"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 104
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

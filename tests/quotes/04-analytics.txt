@@ -1,0 +1,20 @@
+BEAMLINE ANALYTICS, INC.
+SALES ORDER 3390-B
+
+Customer: Fenwick Trail Foods
+Order start date: January 15, 2027
+Initial term: 36 months
+Payment: annual, net 30
+
+Item                         Qty    Unit price        Annual
+Beamline Editor seat          15    $1,200.00/year    $18,000.00
+Viewer access          Unlimited    Included          $0.00
+
+Annual total shown above: $18,000.00
+
+TERMS OF SALE
+a) Commitment. Customer agrees to a minimum annual spend of $24,000.00, reconciled at the end of each contract year. Any shortfall is invoiced at that time.
+b) Pricing. On each anniversary of the order start date, all fees and the minimum annual spend rise by 5%.
+c) Renewal. Following the initial term this order extends for further periods of 24 months each, except where Customer has declined in writing no fewer than 90 days prior to expiration.
+d) Data. Beamline processes customer data in the United States.
+e) Uptime. Beamline targets 99.9% monthly availability.
