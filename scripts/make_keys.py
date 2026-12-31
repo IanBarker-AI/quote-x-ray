@@ -198,3 +198,57 @@ key(
     costs={"years": [5760, 5760, 5760], "three_year": 17280},
     findings=[],
 )
+
+go_on = (
+    "Thereafter this Agreement shall continue for consecutive one-year periods, unless a party "
+    "delivers written notice of its intent not to continue at least one hundred twenty (120) days "
+    "before the then-current period expires."
+)
+seven = (
+    "Cedarline will apply a 7% adjustment to the subscription price at the beginning of each "
+    "renewal period."
+)
+setup = "A one-time implementation fee of $4,800.00 is billed when work begins."
+key(
+    "06-practice-scheduling",
+    vendor=v("Cedarline Software", "CEDARLINE SOFTWARE"),
+    product=v("Cedarline Scheduling", "Product: Cedarline Scheduling, Business plan"),
+    seats=v(30, "Users: 30"),
+    price_per_seat=v(35, "Price: $35.00 per user per month", period="month"),
+    stated_annual_total=v(
+        12600, "Total annual subscription: $12,600.00, payable in full at signing"
+    ),
+    start_date=v("2027-06-01", "Subscription start: June 1, 2027"),
+    term_months=v(12, "The initial term is one year from the subscription start."),
+    auto_renews=v(True, go_on),
+    renewal_term_months=v(12, go_on),
+    notice_days=v(120, go_on),
+    increase=rise(7, "at_renewal", seven),
+    one_time_fees=[{"name": "Implementation", "amount": 4800, "evidence": setup}],
+    costs={"years": [17400, 13482, 14425.74], "three_year": 45307.74},
+    cancel_by="2028-02-01",
+    findings=[
+        found("auto_renewal", "high", go_on),
+        found("price_increase", "high", seven),
+        found("notice_window", "high", go_on),
+        found("extra_fee", "high", setup),
+    ],
+)
+
+users = "Backup for 50 users at $6.00 per user per month"
+starts = "Service begins on August 1, 2027 and runs for two years."
+small = "There is a one-time account setup charge of $150.00."
+key(
+    "07-practice-backup",
+    vendor=v("Juniper Vault", "JUNIPER VAULT"),
+    product=v("Juniper Vault", "JUNIPER VAULT"),
+    seats=v(50, users),
+    price_per_seat=v(6, users, period="month"),
+    stated_annual_total=v(3600, "Yearly price: $3,600.00, billed once a year"),
+    start_date=v("2027-08-01", starts),
+    term_months=v(24, starts),
+    auto_renews=v(False, "It does not continue unless you sign a new quote."),
+    one_time_fees=[{"name": "Account setup", "amount": 150, "evidence": small}],
+    costs={"years": [3750, 3600, 3600], "three_year": 10950},
+    findings=[found("extra_fee", "low", small)],
+)

@@ -2,6 +2,7 @@
 
 import calendar
 from datetime import date, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 
 from . import costs, rules
 from .schema import Quote
@@ -10,7 +11,7 @@ ORDER = {"high": 0, "medium": 1, "low": 2}
 
 
 def _money(amount: float) -> str:
-    return f"${amount:,.0f}"
+    return f"${Decimal(str(amount)).quantize(Decimal(1), ROUND_HALF_UP):,}"
 
 
 def cancel_by(q: Quote) -> date | None:
@@ -37,7 +38,7 @@ def find(q: Quote) -> list[dict]:
                 "title": title,
                 "meaning": meaning,
                 "level": level,
-                "impact": impact or None,
+                "impact": round(impact, 2) if impact else None,
                 "impact_label": impact_label if impact else None,
                 "evidence": evidence,
             }
@@ -83,25 +84,29 @@ def find(q: Quote) -> list[dict]:
             q.notice_days.evidence,
         )
 
-    extra = costs.minimum_impact(q)
     seats, floor = q.seats.value or 0, q.minimum_seats.value or 0
     base = costs.yearly_base(q) or 0
     spend = q.minimum_annual_spend.value or 0
-    for amount, now, field, text in (
-        (floor, seats, q.minimum_seats, f"You need {seats} seats but pay for at least {floor}."),
-        (spend, base, q.minimum_annual_spend, f"You owe at least {_money(spend)} a year."),
+    asked_for = costs.yearly_base(costs.without_minimums(q)) or 0
+    seat_text = (
+        f"You cannot drop below {floor} seats."
+        if floor <= seats
+        else f"You need {seats} seats but pay for at least {floor}."
+    )
+    for amount, now, name, text in (
+        (floor, seats, "minimum_seats", seat_text),
+        (spend, asked_for, "minimum_annual_spend", f"You owe at least {_money(spend)} a year."),
     ):
         if not amount:
             continue
         near = now and amount / float(now) * 100 >= rules.MINIMUM_CLOSE
-        if field is q.minimum_seats and floor <= seats:
-            text = f"You cannot drop below {floor} seats."
+        extra = costs.minimum_impact(q, name)
         add(
             "minimum",
             "Minimum you must pay",
             text,
             "high" if extra else "medium" if near else "low",
-            field.evidence,
+            getattr(q, name).evidence,
             extra,
             "extra over three years",
         )

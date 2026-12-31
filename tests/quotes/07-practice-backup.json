@@ -1,0 +1,83 @@
+{
+  "reading": {
+    "vendor": {
+      "value": "Juniper Vault",
+      "evidence": "JUNIPER VAULT"
+    },
+    "product": {
+      "value": "Juniper Vault",
+      "evidence": "JUNIPER VAULT"
+    },
+    "seats": {
+      "value": 50,
+      "evidence": "Backup for 50 users at $6.00 per user per month"
+    },
+    "stated_annual_total": {
+      "value": 3600,
+      "evidence": "Yearly price: $3,600.00, billed once a year"
+    },
+    "start_date": {
+      "value": "2027-08-01",
+      "evidence": "Service begins on August 1, 2027 and runs for two years."
+    },
+    "term_months": {
+      "value": 24,
+      "evidence": "Service begins on August 1, 2027 and runs for two years."
+    },
+    "auto_renews": {
+      "value": false,
+      "evidence": "It does not continue unless you sign a new quote."
+    },
+    "renewal_term_months": {
+      "value": null,
+      "evidence": null
+    },
+    "notice_days": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_seats": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_annual_spend": {
+      "value": null,
+      "evidence": null
+    },
+    "price_per_seat": {
+      "value": 6,
+      "evidence": "Backup for 50 users at $6.00 per user per month",
+      "period": "month"
+    },
+    "increase": {
+      "percent": null,
+      "timing": null,
+      "is_maximum": false,
+      "evidence": null
+    },
+    "one_time_fees": [
+      {
+        "name": "Account setup",
+        "amount": 150,
+        "evidence": "There is a one-time account setup charge of $150.00."
+      }
+    ],
+    "recurring_fees": []
+  },
+  "costs": {
+    "years": [
+      3750,
+      3600,
+      3600
+    ],
+    "three_year": 10950
+  },
+  "cancel_by": null,
+  "findings": [
+    {
+      "type": "extra_fee",
+      "level": "low",
+      "evidence": "There is a one-time account setup charge of $150.00."
+    }
+  ]
+}

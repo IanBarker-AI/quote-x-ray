@@ -17,7 +17,7 @@ the exact line lights up in the document.
 - [x] Flag auto-renewal, price increases, notice windows, minimums and add-on fees
 - [x] Tie every finding to the exact line it came from, or do not show it
 - [ ] Draft a short, polite email asking for better terms
-- [ ] Public scorecard: planted issues caught, missed and wrong on 20 test quotes (5 written so far)
+- [ ] Public scorecard: planted issues caught, missed and wrong on 20 test quotes (7 written so far)
 
 ## Not in version 1
 Accounts, saved documents, market price benchmarks, legal advice.

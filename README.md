@@ -2,7 +2,7 @@
 
 Drop in a software quote. See what it really costs, and what to push back on.
 
-**Status:** in progress. The cost math, the rules and the page work on five made-up sample quotes.
+**Status:** in progress. The cost math, the rules and the page work on seven made-up quotes.
 The AI reader is written but has not been scored yet, so there are no accuracy numbers to share.
 
 ## How it works
@@ -23,7 +23,7 @@ The AI reader is written but has not been scored yet, so there are no accuracy n
 | `engine/rules.py` | What counts as high, medium or low. Easy to edit. |
 | `engine/findings.py` | The five checks |
 | `server.py` | The web server |
-| `web/` | The page |
+| `web/` | The page. `web/engine.js` repeats the checks and math in the browser, and tests hold it to the Python. |
 | `tests/quotes/` | Sample quotes and their answer keys |
 
 ## Run it
@@ -33,8 +33,13 @@ uv run pytest
 uv run uvicorn server:app --reload
 ```
 
-The samples work without any setup. Reading your own quote needs two environment variables:
-`ANTHROPIC_API_KEY` and `ACCESS_CODE`.
+The samples work without any setup. There are two ways to read your own quote:
+
+- **Inside Claude:** open the page as a Claude artifact. It uses the visitor's own Claude plan, so it
+  needs no API key.
+- **On its own site:** set two environment variables, `ANTHROPIC_API_KEY` and `ACCESS_CODE`.
+
+After changing a quote, a rule or the instructions, run `uv run python -m scripts.make_samples`.
 
 ## Your quote
 

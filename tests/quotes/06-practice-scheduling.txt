@@ -1,0 +1,42 @@
+CEDARLINE SOFTWARE
+Subscription Agreement and Order Form CS-5527
+
+Customer: Red Mesa Home Services
+Prepared by: Cedarline Sales
+Offer good through: May 14, 2027
+
+1. ORDER SUMMARY
+Product: Cedarline Scheduling, Business plan
+Users: 30
+Price: $35.00 per user per month
+Total annual subscription: $12,600.00, payable in full at signing
+Subscription start: June 1, 2027
+
+Optional items, not selected on this order:
+Text message reminders, $900.00 per year
+
+2. IMPLEMENTATION
+Cedarline will configure the account, import customer records and train up to three administrators. A one-time implementation fee of $4,800.00 is billed when work begins.
+
+3. USE OF THE SERVICE
+Customer may assign user accounts to employees and contractors. Customer is responsible for keeping passwords safe. Cedarline may suspend an account that is used to send spam.
+
+4. PAYMENT
+Invoices are due within 30 days. Amounts more than 30 days late accrue interest at 1.5% per month.
+
+5. TERM AND RENEWAL
+The initial term is one year from the subscription start. Thereafter this Agreement shall continue for consecutive one-year periods, unless a party delivers written notice of its intent not to continue at least one hundred twenty (120) days before the then-current period expires.
+
+6. FEES IN LATER PERIODS
+Cedarline will apply a 7% adjustment to the subscription price at the beginning of each renewal period.
+
+7. SERVICE LEVELS
+Cedarline targets 99.5% availability each month. If availability falls below 98%, Customer may request a credit of 5% of that month's fees.
+
+8. DATA
+Customer owns its data. Cedarline will delete customer data within 60 days after the Agreement ends.
+
+9. GENERAL
+This Agreement is governed by the laws of the State of Delaware.
+
+Signature: ______________________     Date: ______________

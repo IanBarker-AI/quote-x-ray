@@ -28,9 +28,10 @@ guess, never infer a number that is not written, never do arithmetic.
   at_renewal if it only happens on renewal. is_maximum is true for wording like "up to". If the quote
   promises the price will not rise, percent is 0.
 - minimum_seats, minimum_annual_spend: the least you will be billed for, even if you use less.
-- one_time_fees: charges billed once. Leave out anything that is free.
-- recurring_fees: repeating charges other than the per-seat price. in_stated_total is true if the
-  stated yearly total already includes it."""
+- one_time_fees: charges billed once. Leave out anything that is
+  free, or optional and not selected.
+- recurring_fees: repeating charges other than the per-seat price, with the same exceptions.
+  in_stated_total is true if the stated yearly total already includes it."""
 
 
 class CouldNotRead(Exception):

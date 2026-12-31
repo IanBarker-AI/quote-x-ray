@@ -46,18 +46,18 @@ def _increases_by(month: int, q: Quote) -> int:
     return 1 + (month - term) // (q.renewal_term_months.value or term)
 
 
-def monthly_costs(q: Quote, months: int, *, with_increase: bool = True) -> list[Decimal] | None:
+def span(q: Quote, start: int, end: int, *, with_increase: bool = True) -> Decimal | None:
+    """Recurring cost from one month up to another. Divides last, so no fraction is lost early."""
     base = yearly_base(q)
     if base is None:
         return None
     rate = 1 + _d(q.increase.percent or 0) / 100 if with_increase else Decimal(1)
-    return [base / 12 * rate ** _increases_by(m, q) for m in range(months)]
+    return base * sum(rate ** _increases_by(m, q) for m in range(start, end)) / 12
 
 
 def work_out(q: Quote) -> dict:
     """Costs for the report. `missing` says what stopped the math instead of guessing."""
-    monthly = monthly_costs(q, 36)
-    if monthly is None:
+    if yearly_base(q) is None:
         missing = []
         if q.seats.value is None:
             missing.append("number of seats")
@@ -66,7 +66,7 @@ def work_out(q: Quote) -> dict:
         return {"missing": missing or ["price"], "years": None, "three_year": None}
 
     once = sum((_d(f.amount) for f in q.one_time_fees), Decimal(0))
-    years = [_cents(sum(monthly[i : i + 12]) + (once if i == 0 else 0)) for i in (0, 12, 24)]
+    years = [_cents(span(q, m, m + 12) + (once if m == 0 else 0)) for m in (0, 12, 24)]
     total = sum(years)
 
     stated = q.stated_annual_total.value
@@ -95,26 +95,27 @@ def work_out(q: Quote) -> dict:
 
 def increase_impact(q: Quote) -> float:
     """What price increases add over three years."""
-    rising, flat = monthly_costs(q, 36), monthly_costs(q, 36, with_increase=False)
-    if rising is None or flat is None:
-        return 0.0
-    return float(_cents(sum(rising) - sum(flat)))
+    rising, flat = span(q, 0, 36), span(q, 0, 36, with_increase=False)
+    return 0.0 if rising is None else float(_cents(rising - flat))
 
 
-def minimum_impact(q: Quote) -> float:
-    """What minimums add over three years compared with paying for what you asked for."""
+def without_minimums(q: Quote, *, keep: str = "") -> Quote:
+    """The same quote with its minimums removed, except the one named in `keep`."""
     free = q.model_copy(deep=True)
-    free.minimum_seats.value = free.minimum_annual_spend.value = None
-    with_min, without = monthly_costs(q, 36), monthly_costs(free, 36)
-    if with_min is None or without is None:
-        return 0.0
-    return float(_cents(sum(with_min) - sum(without)))
+    for name in {"minimum_seats", "minimum_annual_spend"} - {keep}:
+        getattr(free, name).value = None
+    return free
+
+
+def minimum_impact(q: Quote, name: str) -> float:
+    """What one minimum, on its own, adds over three years to the cost of what you asked for."""
+    with_it, without = span(without_minimums(q, keep=name), 0, 36), span(without_minimums(q), 0, 36)
+    return 0.0 if with_it is None else float(_cents(with_it - without))
 
 
 def renewal_commitment(q: Quote) -> float | None:
     """What one missed cancellation date commits you to."""
     term, more = q.term_months.value, q.renewal_term_months.value
-    if not term or not more:
+    if not term or not more or yearly_base(q) is None:
         return None
-    monthly = monthly_costs(q, term + more)
-    return float(_cents(sum(monthly[term:]))) if monthly else None
+    return float(_cents(span(q, term, term + more)))

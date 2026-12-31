@@ -1,0 +1,98 @@
+{
+  "reading": {
+    "vendor": {
+      "value": "Cedarline Software",
+      "evidence": "CEDARLINE SOFTWARE"
+    },
+    "product": {
+      "value": "Cedarline Scheduling",
+      "evidence": "Product: Cedarline Scheduling, Business plan"
+    },
+    "seats": {
+      "value": 30,
+      "evidence": "Users: 30"
+    },
+    "stated_annual_total": {
+      "value": 12600,
+      "evidence": "Total annual subscription: $12,600.00, payable in full at signing"
+    },
+    "start_date": {
+      "value": "2027-06-01",
+      "evidence": "Subscription start: June 1, 2027"
+    },
+    "term_months": {
+      "value": 12,
+      "evidence": "The initial term is one year from the subscription start."
+    },
+    "auto_renews": {
+      "value": true,
+      "evidence": "Thereafter this Agreement shall continue for consecutive one-year periods, unless a party delivers written notice of its intent not to continue at least one hundred twenty (120) days before the then-current period expires."
+    },
+    "renewal_term_months": {
+      "value": 12,
+      "evidence": "Thereafter this Agreement shall continue for consecutive one-year periods, unless a party delivers written notice of its intent not to continue at least one hundred twenty (120) days before the then-current period expires."
+    },
+    "notice_days": {
+      "value": 120,
+      "evidence": "Thereafter this Agreement shall continue for consecutive one-year periods, unless a party delivers written notice of its intent not to continue at least one hundred twenty (120) days before the then-current period expires."
+    },
+    "minimum_seats": {
+      "value": null,
+      "evidence": null
+    },
+    "minimum_annual_spend": {
+      "value": null,
+      "evidence": null
+    },
+    "price_per_seat": {
+      "value": 35,
+      "evidence": "Price: $35.00 per user per month",
+      "period": "month"
+    },
+    "increase": {
+      "percent": 7,
+      "timing": "at_renewal",
+      "is_maximum": false,
+      "evidence": "Cedarline will apply a 7% adjustment to the subscription price at the beginning of each renewal period."
+    },
+    "one_time_fees": [
+      {
+        "name": "Implementation",
+        "amount": 4800,
+        "evidence": "A one-time implementation fee of $4,800.00 is billed when work begins."
+      }
+    ],
+    "recurring_fees": []
+  },
+  "costs": {
+    "years": [
+      17400,
+      13482,
+      14425.74
+    ],
+    "three_year": 45307.74
+  },
+  "cancel_by": "2028-02-01",
+  "findings": [
+    {
+      "type": "auto_renewal",
+      "level": "high",
+      "evidence": "Thereafter this Agreement shall continue for consecutive one-year periods, unless a party delivers written notice of its intent not to continue at least one hundred twenty (120) days before the then-current period expires."
+    },
+    {
+      "type": "price_increase",
+      "level": "high",
+      "evidence": "Cedarline will apply a 7% adjustment to the subscription price at the beginning of each renewal period."
+    },
+    {
+      "type": "notice_window",
+      "level": "high",
+      "evidence": "Thereafter this Agreement shall continue for consecutive one-year periods, unless a party delivers written notice of its intent not to continue at least one hundred twenty (120) days before the then-current period expires."
+    },
+    {
+      "type": "extra_fee",
+      "level": "high",
+      "evidence": "A one-time implementation fee of $4,800.00 is billed when work begins."
+    }
+  ]
+}

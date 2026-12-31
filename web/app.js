@@ -6,7 +6,11 @@ const LEVELS = { high: "High", medium: "Medium", low: "Low" };
 const dollars = (n) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
 // Cut the quote into plain and highlighted pieces. Two findings can share the same line.
-function pieces(text, findings) {
+function pieces(text, all) {
+  const findings = all.map((f) => {
+    const [start, end] = Engine.locate(text, f.evidence);
+    return { start, end };
+  });
   const edges = new Set([0, text.length]);
   findings.forEach((f) => edges.add(f.start).add(f.end));
   const cuts = [...edges].sort((a, b) => a - b);
@@ -86,71 +90,147 @@ function Report({ report }) {
   </div>`;
 }
 
-function OwnQuote({ live, done }) {
-  const [text, setText] = useState("");
-  const [file, setFile] = useState(null);
+// Reading a quote. There are two ways: ask Claude on the visitor's own plan (when the page is open
+// inside Claude), or ask our server (on the public site).
+
+async function readWithPlan(sample, text, data) {
+  const prompt = `${data.instructions}
+
+Reply with only one JSON object that matches this JSON Schema. Include every field.
+${JSON.stringify(data.schema)}
+
+<quote>
+${text}
+</quote>`;
+  const reading = await sample.json(prompt);
+  return Engine.build(text, reading, data.rules);
+}
+
+async function readWithServer(text, code) {
+  const body = new FormData();
+  body.append("text", text);
+  const answer = await fetch("api/analyze", { method: "POST", body, headers: { "x-access-code": encodeURIComponent(code) } });
+  const report = await answer.json();
+  if (!answer.ok) throw { say: typeof report.detail === "string" ? report.detail : undefined };
+  return report;
+}
+
+const PLAN_ERRORS = {
+  not_granted: "Claude was not allowed to read the quote. Refresh the page, try again and choose Allow.",
+  sampling_disabled: "Claude is not available on this account.",
+  rate_limited: "You have reached a usage limit on your Claude plan. Please try again later.",
+  session_expired: "Please sign in to Claude again.",
+  refused: "Claude would not read this text. Is it a software quote?",
+};
+
+async function pdfText(file) {
+  if (file.size > 4 * 1024 * 1024) throw { say: "That file is over 4 MB." };
+  const pdf = await import("./lib/pdf.min.js");
+  pdf.GlobalWorkerOptions.workerSrc = new URL("lib/pdf.worker.min.js", document.baseURI).href;
+  let doc;
+  try {
+    doc = await pdf.getDocument({ data: await file.arrayBuffer() }).promise;
+  } catch (problem) {
+    console.error(problem);
+    throw { say: "We could not open that PDF. Try copying its text and pasting it instead." };
+  }
+  if (doc.numPages > 30) throw { say: "That PDF is over 30 pages." };
+  const pages = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    const { items } = await (await doc.getPage(n)).getTextContent();
+    pages.push(items.map((i) => i.str + (i.hasEOL ? "\n" : "")).join(""));
+  }
+  const text = pages.join("\n").trim();
+  if (text.length < 40) throw { say: "That PDF looks like a scan. Only PDFs with real text work." };
+  return text;
+}
+
+function OwnQuote({ data, sample, live, text, setText, done }) {
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
-  if (!live) {
-    return html`<section className="card form"><h2>Reading your own quote comes next</h2>
-      <p>This preview only has the sample quotes. Pasting text and uploading a PDF work once the site is connected to the Claude API.</p></section>`;
+  if (!sample && !live) {
+    return html`<section className="card form"><h2>Open this inside Claude to check your own quote</h2>
+      <p>Here you can look at the sample quotes. Checking your own needs you to be signed in to Claude.</p></section>`;
   }
-  const send = async (event) => {
-    event.preventDefault();
-    setBusy(true);
+  const attempt = async (label, work) => {
+    setBusy(label);
     setError("");
-    const body = new FormData();
-    if (file) body.append("file", file);
-    else body.append("text", text);
     try {
-      const answer = await fetch("api/analyze", { method: "POST", body, headers: { "x-access-code": encodeURIComponent(code) } });
-      const data = await answer.json();
-      if (!answer.ok) throw new Error(typeof data.detail === "string" ? data.detail : "");
-      done(data);
+      await work();
     } catch (problem) {
-      const known = problem.message && !(problem instanceof TypeError) && !(problem instanceof SyntaxError);
-      setError(known ? problem.message : "Something went wrong. Please try again.");
-      setBusy(false);
+      console.error(problem);
+      setError(problem?.say || PLAN_ERRORS[problem?.code] || "Something went wrong. Please try again.");
     }
+    setBusy("");
+  };
+  const upload = (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (file) attempt("Opening the PDF…", async () => setText(await pdfText(file)));
+  };
+  const send = (event) => {
+    event.preventDefault();
+    const quote = text.trim();
+    if (quote.length < 40) return setError("There is not enough text to read.");
+    if (quote.length > 60000) return setError("That quote is too long. Paste only the pricing and terms.");
+    attempt("Reading your quote. This can take a minute…", async () =>
+      done(sample ? await readWithPlan(sample, quote, data) : await readWithServer(quote, code)));
   };
   return html`<form className="card form" onSubmit=${send}>
-    <h2>Check your own quote</h2>
-    <label>Paste the quote<textarea id="text" value=${text} disabled=${!!file} onChange=${(e) => setText(e.target.value)}></textarea></label>
-    <label>Or upload a PDF, up to 4 MB<input id="file" type="file" accept="application/pdf" onChange=${(e) => setFile(e.target.files[0] || null)}/></label>
-    <label>Access code<input id="code" type="password" autoComplete="off" value=${code} onChange=${(e) => setCode(e.target.value)}/></label>
-    <p className="soft">This site does not save your quote. Its text is sent to Anthropic’s Claude API to be read, and Anthropic may keep it for up to 30 days.</p>
+    <h2>Check a quote</h2>
+    <div><p>No quote handy? Fill in a made-up one:</p>
+      <div className="pick small">${data.practice.map((p) => html`<button type="button" key=${p.name} onClick=${() => { setText(p.text); setError(""); }}>${p.name}</button>`)}</div></div>
+    <label>Quote text<textarea id="text" placeholder="Paste a quote here" value=${text} onChange=${(e) => setText(e.target.value)}></textarea></label>
+    <label>Or choose a PDF, up to 4 MB<input id="file" type="file" accept="application/pdf" disabled=${!!busy} onChange=${upload}/></label>
+    ${!sample && html`<label>Access code<input id="code" type="password" autoComplete="off" value=${code} onChange=${(e) => setCode(e.target.value)}/></label>`}
+    <p className="soft">${sample
+      ? "This uses your own Claude plan, and Claude may ask you to allow it. This page does not save your quote."
+      : "This site does not save your quote. Its text is sent to Anthropic’s Claude API to be read, and Anthropic may keep it for up to 30 days."}</p>
     ${error && html`<p className="error" role="alert">${error}</p>`}
-    <button className="go" disabled=${busy || !code || !(file || text.trim())}>${busy ? "Reading your quote…" : "Check this quote"}</button>
+    <button className="go" disabled=${!!busy || !text.trim() || (!sample && !code)}>${busy || "Check this quote"}</button>
   </form>`;
 }
 
-function App() {
-  const [samples, setSamples] = useState(null);
+function App({ saved }) {
+  const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   const [live, setLive] = useState(false);
-  const [view, setView] = useState("01-crm");
+  const [claudeSample, setClaudeSample] = useState(null);
+  const [view, setView] = useState(saved.view || "01-crm");
+  const [text, setText] = useState(saved.text || "");
   const [own, setOwn] = useState(null);
+  keep = { view, text };
 
   useEffect(() => {
-    fetch("samples.json").then((r) => r.json()).then(setSamples).catch(() => setFailed(true));
+    fetch("data.json").then((r) => r.json()).then(setData).catch(() => setFailed(true));
     fetch("api/status").then((r) => r.json()).then((s) => setLive(s.live === true)).catch(() => {});
+    // Wrapped in a function because React would otherwise call it.
+    window.claude?.use?.("sample").then((s) => s && setClaudeSample(() => s)).catch(() => {});
   }, []);
 
-  const sample = samples?.find((s) => s.id === view);
+  const sample = data?.samples.find((s) => s.id === view);
   return html`<main>
     <h1>Quote X-Ray</h1>
     <p className="lead">See what a software quote really costs, and what to push back on.</p>
     <nav className="pick" aria-label="Choose a quote">
-      ${samples?.map((s) => html`<button key=${s.id} aria-pressed=${view === s.id} onClick=${() => setView(s.id)}>${s.name}</button>`)}
-      <button className="own" aria-pressed=${view === "own"} onClick=${() => { setView("own"); setOwn(null); }}>Use your own quote</button>
+      ${data?.samples.map((s) => html`<button key=${s.id} aria-pressed=${view === s.id} onClick=${() => setView(s.id)}>${s.name}</button>`)}
+      ${data && html`<button className="own" aria-pressed=${view === "own"} onClick=${() => { setView("own"); setOwn(null); }}>Check your own quote</button>`}
     </nav>
     ${failed && html`<p className="error">The samples did not load. Please refresh the page.</p>`}
     ${sample && html`<${Report} key=${view} report=${sample.report}/>`}
-    ${view === "own" && (own ? html`<${Report} report=${own}/>` : html`<${OwnQuote} live=${live} done=${setOwn}/>`)}
+    ${data && view === "own" && (own
+      ? html`<div><p className="again"><button onClick=${() => setOwn(null)}>Check another quote</button></p><${Report} report=${own}/></div>`
+      : html`<${OwnQuote} data=${data} sample=${claudeSample} live=${live} text=${text} setText=${setText} done=${setOwn}/>`)}
     <footer className="soft">The sample quotes, vendors and prices are made up. This is not legal or financial advice.</footer>
   </main>`;
 }
 
-ReactDOM.createRoot(document.getElementById("app")).render(html`<${App}/>`);
+// When Claude refreshes the page for a new version, put back what was typed.
+let keep = {};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => keep);
+const start = (saved) => ReactDOM.createRoot(document.getElementById("app")).render(html`<${App} saved=${saved || {}}/>`);
+if (hot?.ready) hot.ready(start);
+else start(hot?.data);

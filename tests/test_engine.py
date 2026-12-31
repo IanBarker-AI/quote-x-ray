@@ -107,7 +107,13 @@ def test_mentions(number, words, expected):
     assert evidence.mentions(number, words) is expected
 
 
-def test_saved_samples_are_up_to_date():
-    from scripts.make_samples import ROOT, samples
 
-    assert json.loads((ROOT / "web" / "samples.json").read_text()) == samples()
+def test_each_minimum_is_judged_on_its_own():
+    q = quote(
+        seats={"value": 10, "evidence": "x"},
+        minimum_seats={"value": 20, "evidence": "seats"},  # 20 x $4 x 12 = $960 a year
+        minimum_annual_spend={"value": 100, "evidence": "spend"},  # well under what they pay
+        stated_annual_total={"value": None, "evidence": None},
+    )
+    got = {f["evidence"]: (f["level"], f["impact"]) for f in findings.find(q)}
+    assert got == {"seats": ("high", 1440.0), "spend": ("low", None)}

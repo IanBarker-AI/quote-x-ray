@@ -70,6 +70,9 @@ button { cursor: pointer; }
 .form textarea { min-height: 220px; resize: vertical; }
 .go { min-height: 48px; border: 0; border-radius: 24px; background: var(--blue); color: #fff; padding: 0 26px; justify-self: start; }
 .go:disabled { background: #a1a1a6; cursor: default; }
+.pick.small { margin: 10px 0 0; }
+.again { margin: 0 0 16px; }
+.again button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--blue); }
 .error { color: var(--high); font-weight: 500; }
 footer { margin-top: 32px; max-width: 68ch; }
 
