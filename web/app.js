@@ -214,8 +214,9 @@ function OwnQuote({ data, sample, live, text, setText, done }) {
   const [error, setError] = useState("");
 
   if (!sample && !live) {
-    return html`<section className="card form"><h2>Open this inside Claude to check your own quote</h2>
-      <p>Here you can look at the sample quotes. Checking your own needs you to be signed in to Claude.</p></section>`;
+    return html`<section className="card form"><h2>Your own quote is coming soon</h2>
+      <p>Reading a new quote uses AI, which is not switched on in this public demo yet. The five examples show exactly what you would get.</p>
+      <p><a href="https://github.com/IanBarker-AI/quote-x-ray">See how it works on GitHub</a></p></section>`;
   }
   const attempt = async (label, work) => {
     setBusy(label);

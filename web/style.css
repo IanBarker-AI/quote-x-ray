@@ -18,6 +18,7 @@ p { margin: 0; }
 .soft { color: var(--soft); font-size: 14px; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+a { color: var(--blue); }
 :focus-visible { outline: 3px solid rgba(0, 113, 227, 0.45); outline-offset: 2px; }
 
 .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 28px 0 16px; }
