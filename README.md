@@ -2,6 +2,8 @@
 
 Drop in a software quote. See what it really costs, and what to push back on.
 
+**[Try it live](https://ianbarker-ai.github.io/quote-x-ray/)** with five example quotes. No sign-in needed.
+
 ![A quote on the left, its real three-year cost and four things to push back on at the right](docs/screenshot.png)
 
 **Status:** working, and still being tested. The math and rules pass every test on seven made-up
